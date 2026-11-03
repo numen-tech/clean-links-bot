@@ -5,6 +5,14 @@
     "dir": "dist/server",
     "entry": "index.cjs"
   },
+  "triggers": {
+    "onPostCreate": "/internal/triggers/post-create",
+    "onCommentCreate": "/internal/triggers/comment-create",
+    "onPostDelete": "/internal/triggers/post-delete",
+    "onCommentDelete": "/internal/triggers/comment-delete",
+    "onAutomoderatorFilterPost": "/internal/triggers/automod-filter-post",
+    "onAutomoderatorFilterComment": "/internal/triggers/automod-filter-comment"
+  },
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch"
