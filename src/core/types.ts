@@ -1,3 +1,5 @@
+import type { Store } from './store';
+
 export type Mode = 'reply' | 'report' | 'dry-run';
 
 export type InstallSettings = {
@@ -33,3 +35,46 @@ export type ResolveOutcome =
 
 /** A link whose cleaned form differs from what was posted. */
 export type ChangedLink = { cleaned: string; removedParams: RemovedParam[] };
+
+export type NewItem = {
+  id: `t1_${string}` | `t3_${string}`;
+  authorName: string;
+  authorIsApp: boolean;
+  /** Spam, deleted, a redacted author, or a "[Removed by Reddit]" body. */
+  flagged: boolean;
+  body: string;
+  linkUrl: string | null;
+  subreddit: string;
+};
+
+export type ProcessDeps = {
+  paused: boolean;
+  settings: InstallSettings;
+  appUsername: string;
+  store: Store;
+  resolve: (input: {
+    urls: string[];
+    subreddit: string;
+    mode: Mode;
+  }) => Promise<ResolveOutcome>;
+  /** Posts a reply as the app and returns its ID. */
+  reply: (parentId: string, text: string) => Promise<string>;
+  report: (itemId: string, reason: string) => Promise<void>;
+  log: (message: string) => void;
+  now: () => number;
+};
+
+export type ProcessOutcome =
+  | 'paused'
+  | 'skipped-author'
+  | 'skipped-flagged'
+  | 'no-urls'
+  | 'duplicate'
+  | 'halted'
+  | 'capped'
+  | 'dropped'
+  | 'unchanged'
+  | 'replied'
+  | 'reported'
+  | 'dry-run'
+  | 'post-failed';
