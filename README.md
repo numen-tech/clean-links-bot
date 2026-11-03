@@ -9,7 +9,7 @@ Here is a typical reply to a Reddit link shared from the iPhone app:
 ```text
 Cleaned link: https://www.reddit.com/r/CleanLinks/comments/1abc2de/example_post/
 
-Removed: share_id (Reddit share tracking ID), utm_source (Marketing campaign source label), utm_medium (Marketing campaign medium label)
+Removed: share_id (Reddit share tracking ID), utm_content (Marketing campaign content variant), utm_medium (Marketing campaign medium label), utm_name (Marketing campaign tracking tag), utm_source (Marketing campaign source label), utm_term (Marketing campaign keyword)
 
 Clean Links bot · what this is and what it stores: cleanlinks.app/en/reddit-bot
 ```
@@ -40,7 +40,7 @@ In Devvit Redis:
 - Devvit Redis: processed Reddit item IDs (7 days) and parent-ID to our-reply-ID pairs (12 months).
 - A scheduled job deletes each reply before its parent-to-reply pair expires, so no reply outlives its lookup.
 - When the parent post or comment is deleted or removed, the bot deletes its reply.
-- Hourly counters for the reply cap, and a 15-minute pause flag set when the server refuses the token or is switched off. They hold no IDs and expire within two hours.
+- Hourly counters for the per-hour cap, and a 15-minute pause flag set when the server refuses the token or is switched off. They hold no IDs and expire within two hours.
 
 Never full URLs or Reddit user IDs anywhere; Reddit item IDs live only in Devvit Redis.
 
