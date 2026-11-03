@@ -30,3 +30,6 @@ export type ResolveOutcome =
       reason:
         'bad-request' | 'rate-limited' | 'timeout' | 'network' | 'bad-response';
     };
+
+/** A link whose cleaned form differs from what was posted. */
+export type ChangedLink = { cleaned: string; removedParams: RemovedParam[] };
