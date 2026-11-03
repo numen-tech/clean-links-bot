@@ -13,6 +13,14 @@
     "onAutomoderatorFilterPost": "/internal/triggers/automod-filter-post",
     "onAutomoderatorFilterComment": "/internal/triggers/automod-filter-comment"
   },
+  "scheduler": {
+    "tasks": {
+      "sweep-replies": {
+        "endpoint": "/internal/scheduler/sweep-replies",
+        "cron": "0 * * * *"
+      }
+    }
+  },
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch"
