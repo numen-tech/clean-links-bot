@@ -12,5 +12,65 @@
   "permissions": {
     "reddit": true,
     "redis": true
+  },
+  "settings": {
+    "global": {
+      "paused": {
+        "type": "boolean",
+        "label": "Paused",
+        "helpText": "Stops replies, reports and dry-run logs on every install. Deletions keep running.",
+        "defaultValue": false
+      },
+      "resolverBearerToken": {
+        "type": "string",
+        "label": "Resolver bearer token",
+        "isSecret": true
+      }
+    },
+    "subreddit": {
+      "mode": {
+        "type": "select",
+        "label": "Mode",
+        "options": [
+          {
+            "label": "Reply with the cleaned link",
+            "value": "reply"
+          },
+          {
+            "label": "Report to moderators",
+            "value": "report"
+          },
+          {
+            "label": "Dry run (log only)",
+            "value": "dry-run"
+          }
+        ],
+        "defaultValue": "reply"
+      },
+      "customFooter": {
+        "type": "string",
+        "label": "Custom footer line",
+        "helpText": "Shown above the docs link, which always stays",
+        "defaultValue": ""
+      },
+      "allowDomains": {
+        "type": "string",
+        "label": "Domain allow list",
+        "helpText": "Comma-separated domains, e.g. youtube.com. Empty allow list means all domains. Deny wins.",
+        "defaultValue": ""
+      },
+      "denyDomains": {
+        "type": "string",
+        "label": "Domain deny list",
+        "helpText": "Comma-separated domains, e.g. youtube.com. Empty allow list means all domains. Deny wins.",
+        "defaultValue": ""
+      },
+      "repliesPerHour": {
+        "type": "number",
+        "label": "Replies per hour",
+        "helpText": "1 to 50",
+        "defaultValue": 30
+      }
+    }
   }
 }
