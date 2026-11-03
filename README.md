@@ -9,7 +9,7 @@ Here is a typical reply to a Reddit link shared from the iPhone app:
 ```text
 Cleaned link: https://www.reddit.com/r/CleanLinks/comments/1abc2de/example_post/
 
-Removed: share_id (Reddit share tracking ID), utm_content (Marketing campaign content variant), utm_medium (Marketing campaign medium label), utm_name (Marketing campaign tracking tag), utm_source (Marketing campaign source label), utm_term (Marketing campaign keyword)
+Removed: share_id (Share tracking ID), utm_content (Marketing campaign content variant), utm_medium (Marketing campaign medium label), utm_name (Marketing campaign tracking tag), utm_source (Marketing campaign source label), utm_term (Marketing campaign keyword)
 
 Clean Links bot · what this is and what it stores: cleanlinks.app/en/reddit-bot
 ```
