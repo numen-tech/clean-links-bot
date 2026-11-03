@@ -88,27 +88,29 @@ async function resolveBatch(
 }
 
 /**
- * Cleans URLs through the Numen resolver route in sequential batches of
- * `RESOLVER_BATCH`. The first failing batch decides the outcome for the whole
- * item, so a partial result is never acted on. Never retries.
+ * Cleans URLs through the Numen resolver route in batches of
+ * `RESOLVER_BATCH`, sent concurrently. Any failing batch decides the outcome
+ * for the whole item (the first in batch order when several fail), so a
+ * partial result is never acted on. Never retries.
  */
 export async function resolveUrls(
   input: { urls: string[]; subreddit: string; mode: Mode },
   deps: { fetch: typeof fetch; endpoint: string; bearer: string }
 ): Promise<ResolveOutcome> {
   if (deps.bearer === '') return { kind: 'halt', status: 'no-bearer' };
-  const results: CleanResult[] = [];
+  const batches: string[][] = [];
   for (let i = 0; i < input.urls.length; i += RESOLVER_BATCH) {
-    const batch = await resolveBatch(
-      {
-        urls: input.urls.slice(i, i + RESOLVER_BATCH),
-        subreddit: input.subreddit,
-        mode: input.mode,
-      },
-      deps
-    );
-    if (!Array.isArray(batch)) return batch;
-    results.push(...batch);
+    batches.push(input.urls.slice(i, i + RESOLVER_BATCH));
+  }
+  const answers = await Promise.all(
+    batches.map((urls) =>
+      resolveBatch({ urls, subreddit: input.subreddit, mode: input.mode }, deps)
+    )
+  );
+  const results: CleanResult[] = [];
+  for (const answer of answers) {
+    if (!Array.isArray(answer)) return answer;
+    results.push(...answer);
   }
   return { kind: 'ok', results };
 }

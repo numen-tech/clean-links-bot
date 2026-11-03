@@ -4,14 +4,21 @@ import type { CleanResult } from './types';
 
 const ENDPOINT = 'https://api.cleanlinks.app/v1/reddit-bot/clean';
 
-type Answer = Response | Error | 'hang';
+type Answer = Response | Error | 'hang' | { after: number; answer: Response };
 
 function fakeFetch(answers: Answer[]) {
   const calls: { url: string; init: RequestInit }[] = [];
+  const flight = { now: 0, max: 0 };
   const fetch = (async (url: string, init: RequestInit) => {
     calls.push({ url, init });
     const answer = answers.shift();
     if (answer === undefined) throw new Error('unexpected fetch');
+    if (answer !== 'hang' && 'after' in answer) {
+      flight.max = Math.max(flight.max, ++flight.now);
+      await new Promise((resolve) => setTimeout(resolve, answer.after));
+      flight.now -= 1;
+      return answer.answer;
+    }
     if (answer === 'hang') {
       return new Promise<Response>((_, reject) => {
         init.signal?.addEventListener('abort', () =>
@@ -22,7 +29,7 @@ function fakeFetch(answers: Answer[]) {
     if (answer instanceof Error) throw answer;
     return answer;
   }) as typeof globalThis.fetch;
-  return { fetch, calls };
+  return { fetch, calls, flight };
 }
 
 function okResult(url: string): CleanResult {
@@ -49,7 +56,7 @@ function run(urls: string[], answers: Answer[], bearer = 'tok') {
     { urls, subreddit: 'CleanLinks', mode: 'reply' },
     { fetch: fake.fetch, endpoint: ENDPOINT, bearer }
   );
-  return { outcome, calls: fake.calls };
+  return { outcome, calls: fake.calls, flight: fake.flight };
 }
 
 afterEach(() => {
@@ -134,7 +141,12 @@ describe('resolveUrls', () => {
   it('times out a call that never settles', async () => {
     vi.useFakeTimers();
     const { outcome } = run(urlsOf(1), ['hang']);
-    await vi.advanceTimersByTimeAsync(8000);
+    let settled = false;
+    void outcome.then(() => (settled = true));
+    // The route's worst case for 8 URLs: two waves of 4 at 8 s each.
+    await vi.advanceTimersByTimeAsync(16_000);
+    expect(settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(4000);
     expect(await outcome).toEqual({ kind: 'drop', reason: 'timeout' });
   });
 
@@ -144,6 +156,29 @@ describe('resolveUrls', () => {
       okResponse(urls.slice(0, 8)),
       Response.json({ retryAfterSeconds: 30 }, { status: 429 }),
     ]);
+    expect(await outcome).toEqual({ kind: 'drop', reason: 'rate-limited' });
+  });
+
+  it('sends the batches of one item concurrently', async () => {
+    vi.useFakeTimers();
+    const urls = urlsOf(12);
+    const { outcome, flight } = run(urls, [
+      { after: 1000, answer: okResponse(urls.slice(0, 8)) },
+      { after: 1000, answer: okResponse(urls.slice(8)) },
+    ]);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(await outcome).toEqual({ kind: 'ok', results: urls.map(okResult) });
+    expect(flight.max).toBe(2);
+  });
+
+  it('takes the first failure in batch order', async () => {
+    vi.useFakeTimers();
+    const urls = urlsOf(12);
+    const { outcome } = run(urls, [
+      { after: 2000, answer: Response.json({}, { status: 429 }) },
+      Response.json({ error: 'Unauthorized' }, { status: 401 }),
+    ]);
+    await vi.advanceTimersByTimeAsync(2000);
     expect(await outcome).toEqual({ kind: 'drop', reason: 'rate-limited' });
   });
 

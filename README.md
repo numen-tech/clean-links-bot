@@ -55,7 +55,7 @@ The bot's own logs carry status codes, error names, counts, parameter names and 
 
 ## What Leaves Reddit
 
-For each post or comment, the bot sends the links it found to one endpoint, in calls of up to 8 links and at most 16 links per item. Besides the links, it sends only the subreddit name and the mode: no post or comment text, no IDs and no usernames.
+For each post or comment, the bot sends the links it found to one endpoint, in calls of up to 8 links, sent at the same time, and at most 16 links per item. Besides the links, it sends only the subreddit name and the mode: no post or comment text, no IDs and no usernames.
 
 ```text
 POST https://api.cleanlinks.app/v1/reddit-bot/clean
@@ -89,7 +89,7 @@ The bot replies only for results that are `ok` and `changed` and pass the domain
 
 - `400` or `429`: the item is dropped.
 - `401` or `503`: the bot stops calling the server for 15 minutes and logs once.
-- A timeout (8 seconds per call), a network error or any other response: the item is dropped.
+- A timeout (20 seconds per call, above the server's worst case for 8 links), a network error or any other response: the item is dropped.
 
 The bot has no offline cleaner. When the server cannot answer, it does nothing.
 
