@@ -10,6 +10,10 @@
     "dev": "vite build --watch"
   },
   "permissions": {
+    "http": {
+      "enable": true,
+      "domains": ["api.cleanlinks.app"]
+    },
     "reddit": true,
     "redis": true
   },
