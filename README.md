@@ -1,6 +1,6 @@
 # Clean Links bot
 
-`u/clean-links-bot` is a Devvit app for Reddit moderators. Once a subreddit installs it, the bot reads each new post and comment for links, has them cleaned, and replies with the clean version whenever cleaning changed something. It strips tracking and affiliate parameters, follows short links and redirect wrappers, and expands Reddit's `/s/` share links to the post they point at.
+`u/clean-links-app` is a Devvit app for Reddit moderators. Once a subreddit installs it, the bot reads each new post and comment for links, has them cleaned, and replies with the clean version whenever cleaning changed something. It strips tracking and affiliate parameters, follows short links and redirect wrappers, and expands Reddit's `/s/` share links to the post they point at.
 
 The bot replies once per post or comment, in English. It skips AutoModerator, accounts that carry Reddit's App label, and its own replies. Links formatted as code are left alone.
 
