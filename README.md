@@ -102,7 +102,7 @@ The bot has no offline cleaner. When the server cannot answer, it does nothing.
 The bot is operated by Numen.
 
 - Documentation: https://cleanlinks.app/en/reddit-bot
-- Privacy policy: https://cleanlinks.app/en/privacy-policy
+- Privacy policy: https://cleanlinks.app/en/reddit-bot
 - Terms of use: https://cleanlinks.app/en/terms
 
 ## Development
